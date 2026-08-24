@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dynamic Projects</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            color: #222;
+        }
+
+        /* Navbar */
+        .navbar {
+            width: 90%;
+            max-width: 900px;
+            margin: 25px auto 0;
+            background: white;
+            padding: 18px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .logo {
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            font-size: 13px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #555;
+        }
+
+        .nav-links a.active {
+            color: #6c4cff;
+            font-weight: bold;
+        }
+
+        /* Main */
+        .container {
+            width: 90%;
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            min-height: 500px;
+        }
+
+        .page-label {
+            color: #754cff;
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+
+        /* Add Project */
+        .add-section {
+            display: flex;
+            gap: 8px;
+            background: #faf7ff;
+            padding: 10px;
+            border: 1px solid #e8dcff;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .add-section input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        .add-section select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background: white;
+        }
+
+        .add-section button {
+            border: none;
+            background: #754cff;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .add-section button:hover {
+            background: #5935d8;
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            border: none;
+            background: #f0f1f5;
+            padding: 7px 14px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .filter-btn.active {
+            background: #754cff;
+            color: white;
+        }
+
+        /* Project Grid */
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .project-card {
+            background: #fafafa;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .thumbnail {
+            height: 80px;
+        }
+
+        .blue {
+            background: #6569ed;
+        }
+
+        .green {
+            background: #12b886;
+        }
+
+        .orange {
+            background: #ff812b;
+        }
+
+        .card-content {
+            padding: 12px;
+        }
+
+        .card-content h3 {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .category {
+            font-size: 10px;
+            color: #754cff;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .remove-btn {
+            border: none;
+            background: #ffe8e8;
+            color: #d33;
+            padding: 5px 9px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .remove-btn:hover {
+            background: #ffd0d0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">Padmasthree T</div>
+
+        <div class="nav-links">
+            <a href="#">About & Contact</a>
+            <a href="#" class="active">Projects</a>
+        </div>
+    </nav>
+    <!-- Main Content -->
+    <main class="container">
+
+        <div class="page-label">
+            PAGE 2 - DYNAMIC PROJECTS
+        </div>
+
+        <h1>Dynamic Projects Section</h1>
+        <!-- Add Project -->
+        <div class="add-section">
+
+            <input
+                type="text"
+                id="projectInput"
+                placeholder="Enter project name"
+            >
+
+            <select id="categoryInput">
+                <option value="Web App">Web App</option>
+                <option value="Design">Design</option>
+                <option value="Script">Script</option>
+            </select>
+
+            <button id="addBtn">
+                + Add Project
+            </button>
+
+        </div>
+        <!-- Filter Buttons -->
+        <div class="filters">
+
+            <button class="filter-btn active" data-category="All">
+                All (<span id="allCount">0</span>)
+            </button>
+
+            <button class="filter-btn" data-category="Web App">
+                Web App (<span id="webCount">0</span>)
+            </button>
+
+            <button class="filter-btn" data-category="Design">
+                Design (<span id="designCount">0</span>)
+            </button>
+
+            <button class="filter-btn" data-category="Script">
+                Script (<span id="scriptCount">0</span>)
+            </button>
+
+        </div>
+
+        <!-- Project Cards -->
+        <div id="projectList" class="project-grid"></div>
+
+    </main>
+    <script>
+        // PROJECT DATA
+        let projects = [
+
+            {
+                id: 1,
+                title: "Weather App",
+                category: "Web App",
+                thumbColor: "blue"
+            },
+
+            {
+                id: 2,
+                title: "Portfolio v1",
+                category: "Web App",
+                thumbColor: "green"
+            },
+
+            {
+                id: 3,
+                title: "CSV Parser",
+                category: "Script",
+                thumbColor: "orange"
+            },
+
+            {
+                id: 4,
+                title: "Landing Page",
+                category: "Design",
+                thumbColor: "green"
+            },
+
+            {
+                id: 5,
+                title: "Todo API",
+                category: "Web App",
+                thumbColor: "blue"
+            },
+
+            {
+                id: 6,
+                title: "Auto Backup",
+                category: "Script",
+                thumbColor: "orange"
+            }
+
+        ];
+        //  GET HTML ELEMENTS
+        const projectList = document.getElementById("projectList");
+
+        const projectInput = document.getElementById("projectInput");
+
+        const categoryInput = document.getElementById("categoryInput");
+
+        const addBtn = document.getElementById("addBtn");
+
+        // RENDER PROJECT
+        function renderProjects(list) {
+
+            projectList.innerHTML = list.map(function(project) {
+
+                return `
+                    <div class="project-card">
+
+                        <div class="thumbnail ${project.thumbColor}">
+                        </div>
+
+                        <div class="card-content">
+
+                            <h3>
+                                ${project.title}
+                            </h3>
+
+                            <p class="category">
+                                ${project.category}
+                            </p>
+
+                            <button
+                                class="remove-btn"
+                                onclick="removeProject(${project.id})"
+                            >
+                                Remove
+                            </button>
+
+                        </div>
+
+                    </div>
+                `;
+
+            }).join("");
+
+        }
+
+        // ADD PROJECT
+        addBtn.addEventListener("click", function() {
+
+            const title = projectInput.value.trim();
+
+            const category = categoryInput.value;
+
+
+            // Empty check
+
+            if (title === "") {
+
+                alert("Please enter a project name");
+
+                return;
+
+            }
+
+
+            // Create new object
+
+            const newProject = {
+
+                id: Date.now(),
+
+                title: title,
+
+                category: category,
+
+                thumbColor: getRandomColor()
+
+            };
+
+
+            // Add object to array
+
+            projects.push(newProject);
+
+
+            // Clear input
+
+            projectInput.value = "";
+
+
+            // Update count
+
+            updateCounts();
+
+
+            // Show all projects
+
+            renderProjects(projects);
+
+
+            // Activate All button
+
+            setActiveButton("All");
+
+        });
+
+        // RANDOM THUMBNAIL COlor
+        function getRandomColor() {
+
+            const colors = [
+                "blue",
+                "green",
+                "orange"
+            ];
+
+            const randomIndex =
+                Math.floor(Math.random() * colors.length);
+
+            return colors[randomIndex];
+
+        }
+
+        // FILTER PROJECTS
+
+        const filterButtons =
+            document.querySelectorAll(".filter-btn");
+
+
+        filterButtons.forEach(function(button) {
+
+            button.addEventListener("click", function() {
+
+                const category =
+                    button.getAttribute("data-category");
+
+
+                setActiveButton(category);
+
+
+                if (category === "All") {
+
+                    renderProjects(projects);
+
+                } else {
+
+                    const filteredProjects =
+                        projects.filter(function(project) {
+
+                            return project.category === category;
+
+                        });
+
+                    renderProjects(filteredProjects);
+
+                }
+
+            });
+
+        });
+
+        // ACTIVE FILTER BUTTON
+        function setActiveButton(category) {
+
+            filterButtons.forEach(function(button) {
+
+                button.classList.remove("active");
+
+                if (
+                    button.getAttribute("data-category")
+                    === category
+                ) {
+
+                    button.classList.add("active");
+
+                }
+
+            });
+        // REMOVE PROJECT
+
+        function removeProject(id) {
+
+            projects = projects.filter(function(project) {
+
+                return project.id !== id;
+
+            });
+
+
+            updateCounts();
+
+
+            renderProjects(projects);
+
+
+            setActiveButton("All");
+        }
+        // UPDATE COUNTS
+        function updateCounts() {
+
+            // All count
+
+            document.getElementById("allCount").innerText =
+                projects.length;
+
+
+            // Web App count
+
+            const webApps = projects.filter(function(project) {
+
+                return project.category === "Web App";
+
+            });
+
+            document.getElementById("webCount").innerText =
+                webApps.length;
+
+
+            // Design count
+
+            const designs = projects.filter(function(project) {
+
+                return project.category === "Design";
+
+            });
+
+            document.getElementById("designCount").innerText =
+                designs.length;
+
+
+            // Script count
+
+            const scripts = projects.filter(function(project) {
+
+                return project.category === "Script";
+
+            });
+
+            document.getElementById("scriptCount").innerText =
+                scripts.length;
+
+        }
+        //  INITIAL DISPLAY
+
+        updateCounts();
+
+        renderProjects(projects);
+    }
+    </script>
+
+</body>
+</html>
